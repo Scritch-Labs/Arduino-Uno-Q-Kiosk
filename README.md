@@ -89,7 +89,7 @@ to the board.
    - Join the board to Wi-Fi (or plug in Ethernet later — either works).
    - **Set a real password** for the `arduino` user. Store it in your password
      manager, not in this repo. The install script asks for it in Step 2.
-   - Optionally give the board a distinct hostname (e.g. `KioskArduino-2`). This helps
+   - Optionally give the board a distinct hostname (e.g. `GOLFCOURSEMONITOR2`). This helps
      once you have more than one.
 
 ### If the setup wizard doesn't appear
@@ -103,7 +103,7 @@ remembers this itself, and App Lab also reopens the last board you used.
   terminal (the **>_** icon, bottom-left) and set the same things there:
 
   ```bash
-  arduino-app-cli system set-name KioskArduino-2
+  arduino-app-cli system set-name GOLFCOURSEMONITOR2
   passwd
   sudo nmcli device wifi connect "Your Wi-Fi" --ask
   ```
