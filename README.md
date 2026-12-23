@@ -105,7 +105,7 @@ terminal, and it downloads itself from this repository — no SSH or file copyin
    the quotes around it.
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/Scritch-Labs/Arduino-Uno-Q-Kiosk/master/provision-kiosk.sh -o kiosk.sh && bash kiosk.sh "https://the-client-url-goes-here"
+   cd /home/arduino && curl -fsSL https://raw.githubusercontent.com/Scritch-Labs/Arduino-Uno-Q-Kiosk/master/provision-kiosk.sh -o kiosk.sh && bash kiosk.sh "https://the-client-url-goes-here"
    ```
 
    Don't know the final page yet? Use any working address (e.g. `https://example.com`)
@@ -122,6 +122,27 @@ terminal, and it downloads itself from this repository — no SSH or file copyin
 > filesystem read-only. After that, changes to anything outside `/home/arduino` need
 > the procedure in [Maintaining an already-provisioned board](#maintaining-an-already-provisioned-board).
 > If you need to start over, reflash the board (Step 1) and run the script again.
+
+### If the download fails with `curl: (23)`
+
+`curl: (23) client returned ERROR on write` means curl reached GitHub but couldn't save
+the script on the board. Nothing has been installed at that point, so it's safe to try
+again.
+
+- **Most likely, the terminal is in a folder you can't write to.** This is common with
+  `adb shell`. The command above starts with `cd /home/arduino` to avoid it, so make
+  sure you copied that part too.
+- **If it still fails,** run this:
+
+  ```bash
+  whoami; df -h / /home/arduino; ls -la /home/arduino/kiosk.sh
+  ```
+
+  - `whoami` should say `arduino`. If it says `root`, run `su - arduino` before
+    installing.
+  - If either disk is at 100%, free some space with `sudo apt-get clean`.
+  - If `kiosk.sh` exists and belongs to `root`, delete it with
+    `sudo rm /home/arduino/kiosk.sh`.
 
 ### Other ways to run it
 

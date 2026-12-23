@@ -8,7 +8,7 @@
 # Usage (run ON the board itself, as the `arduino` user -- e.g. from App Lab's
 # built-in terminal, the >_ icon bottom-left; SSH or the board's own desktop
 # terminal work too):
-#   curl -fsSL https://raw.githubusercontent.com/Scritch-Labs/Arduino-Uno-Q-Kiosk/master/provision-kiosk.sh -o kiosk.sh
+#   cd /home/arduino && curl -fsSL https://raw.githubusercontent.com/Scritch-Labs/Arduino-Uno-Q-Kiosk/master/provision-kiosk.sh -o kiosk.sh
 #   bash kiosk.sh "https://example.com/your-dashboard"
 #
 # The script ends by rebooting the board. Everything (kiosk display,
