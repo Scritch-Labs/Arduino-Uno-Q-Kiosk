@@ -75,18 +75,46 @@ to the board.
 1. **Install [Arduino App Lab](https://www.arduino.cc/en/software/#arduino-app-lab)**
    on your computer.
    *Linux only:* you may need to add udev rules for the board before App Lab can see it.
-2. **Connect the UNO Q to your computer** with a USB-C data cable.
-3. **Flash the latest stock Arduino Linux image** from App Lab (or with
-   `arduino-flasher-cli flash latest` if the board is already detected). Starting from
-   the stock image gives every board a known-clean baseline. A brand-new board already
-   has it, so this matters most for a board that has been used before. Before first
-   setup the login is `arduino` / `arduino`.
+2. **Connect the UNO Q to your computer** with a USB-C data cable. Connect only one
+   board at a time, so App Lab can't open a different one.
+3. **Flash the board only if it needs it.** A new board already has the Arduino image on
+   it, and an older image is fine because Step 2 updates it. Flash the latest stock
+   image from App Lab (or with `arduino-flasher-cli flash latest`) only if:
+   - the board has been used before and you want a clean start,
+   - an install failed partway, or
+   - the kiosk is already installed and you want to redo the setup.
+
+   Before first setup the login is `arduino` / `arduino`.
 4. **Run App Lab's first-boot wizard:**
    - Join the board to Wi-Fi (or plug in Ethernet later — either works).
    - **Set a real password** for the `arduino` user. Store it in your password
      manager, not in this repo. The install script asks for it in Step 2.
    - Optionally give the board a distinct hostname (e.g. `KioskArduino-2`). This helps
      once you have more than one.
+
+### If the setup wizard doesn't appear
+
+App Lab only shows the wizard for a board that hasn't been set up yet. Each board
+remembers this itself, and App Lab also reopens the last board you used.
+
+- **App Lab is showing a different board.** Unplug the other board, or click **Switch
+  board** and pick the new one. The wizard should then appear.
+- **The board has already been set up.** You don't need to flash it. Open App Lab's
+  terminal (the **>_** icon, bottom-left) and set the same things there:
+
+  ```bash
+  arduino-app-cli system set-name KioskArduino-2
+  passwd
+  sudo nmcli device wifi connect "Your Wi-Fi" --ask
+  ```
+
+  `passwd` asks for the current password first, which is `arduino` if it was never
+  changed. `--ask` makes `nmcli` prompt for the Wi-Fi password.
+
+> [!IMPORTANT]
+> Set the name and password **before** installing the kiosk. Afterwards the system is
+> read-only, so a new name or password set in the terminal is lost at the next restart.
+> Wi-Fi and the URL can still be changed at any time with **Ctrl+Alt+S**.
 
 ## Step 2: Run the provisioning script
 
@@ -135,7 +163,7 @@ terminal, and it downloads itself from this repository — no SSH or file copyin
    at that point; the board restarts straight into the kiosk.
 
 > [!IMPORTANT]
-> Run the script **once, on a freshly flashed board.** Its last step turns the root
+> Run the script **once per board, on one that has never had the kiosk installed.** Its last step turns the root
 > filesystem read-only. After that, changes to anything outside `/home/arduino` need
 > the procedure in [Maintaining an already-provisioned board](#maintaining-an-already-provisioned-board).
 > If you need to start over, reflash the board (Step 1) and run the script again.
@@ -649,7 +677,7 @@ and redo the Wi-Fi change once so the chosen network gets its priority.
 ## File layout
 
 ```
-provision-kiosk.sh      # run once per freshly flashed board
+provision-kiosk.sh      # run once per board
 README.md               # this file
 PROJECT-LOG.md          # development history and decision log
 docs/images/            # screenshots used in this README

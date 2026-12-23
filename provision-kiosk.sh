@@ -2,7 +2,8 @@
 # Uno Q kiosk provisioning script.
 #
 # Prerequisites (must be done once per board, manually; 1 and 2 via Arduino App Lab):
-#   1. Flash the board with the stock Arduino Linux image.
+#   1. Have the stock Arduino Linux image on the board. New boards come with it;
+#      reflash only a used board, a failed install, or to redo the setup.
 #   2. Run through App Lab's first-boot wizard: join Wi-Fi, set a password.
 #   3. Update the system and reboot, so the install runs on the newest kernel:
 #        sudo apt-get update && sudo apt-get upgrade --with-new-pkgs -y && sudo reboot
