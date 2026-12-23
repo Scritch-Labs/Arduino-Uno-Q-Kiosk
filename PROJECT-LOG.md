@@ -228,6 +228,9 @@ actual reason for choosing this board originally.
 - `0b94788` — Ctrl+Alt+S `override` fix.
 - `dfe0811` — App Lab terminal + GitHub download made the default install path.
 - Chromium profile-lock, fsync-on-save and Wi-Fi priority fixes (2026-10-05).
+- `xfce4-power-manager` hidden (2026-12-23). Stock image build `20261109-806` includes it, and it turned
+  DPMS back on at login (screen off after 15 minutes). Found on `GolfCourseMonitor3`;
+  after the fix and a restart, `xset q` reports DPMS disabled.
 
 Public on GitHub: <https://github.com/Scritch-Labs/Arduino-Uno-Q-Kiosk> (branch `master`).
 The install-without-SSH one-liner in the README downloads the script straight from

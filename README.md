@@ -181,6 +181,7 @@ reboot:
 
 - [ ] The board boots straight to the client's page, full screen, with no login
       prompt and no App Lab window.
+- [ ] The screen is still on after 20 minutes without touching anything.
 - [ ] The mouse cursor disappears after about a second of not moving.
 - [ ] **Ctrl+Alt+S** opens the settings screen.
 - [ ] Changing the URL and clicking **Save & Return to Site** shows the new page.
@@ -194,6 +195,7 @@ Optionally, check the internals over SSH:
 findmnt /              # should show: overlayroot ... overlay
 findmnt /home/arduino  # should show: /dev/mmcblk0p69 ... ext4
 systemctl is-active kiosk-server.service   # active
+DISPLAY=:0 xset q | grep "DPMS is"         # DPMS is Disabled
 cat ~/kiosk/config.json                    # {"url": "..."}
 ```
 
@@ -331,7 +333,7 @@ sequenceDiagram
     S->>S: kiosk-server.service starts (127.0.0.1:8080)
     S->>L: display manager
     L->>X: autologin as arduino (no prompt)
-    X->>X: autostart: unclutter, hotkey binding,<br/>App Lab + light-locker suppressed (Hidden=true)
+    X->>X: autostart: unclutter, hotkey binding,<br/>App Lab, light-locker + power manager suppressed (Hidden=true)
     X->>C: autostart: kiosk-chromium.sh
     C->>C: mode = site → open config.json URL
 ```
@@ -349,8 +351,8 @@ A power cut leaves that lock behind, and if it names a different hostname Chromi
 stops on a "profile appears to be in use by another Chromium process on another
 computer" dialog that would otherwise freeze the kiosk.
 Before launching, it also turns off screen blanking and DPMS, so the monitor never goes
-to sleep. Nothing else can turn them back on: XFCE's power manager isn't installed,
-the stock screen locker is disabled (see below), and systemd is left at its default of
+to sleep. Nothing else should turn them back on: XFCE's power manager and the stock
+screen locker are both disabled (see below), and systemd is left at its default of
 never suspending when idle.
 
 ```mermaid
@@ -545,6 +547,11 @@ unattended kiosk would sit on a password prompt until someone visited. The scrip
 it with the same kind of override (`~/.config/autostart/light-locker.desktop` with
 `Hidden=true`).
 
+**Why hide xfce4-power-manager?** Newer stock images (seen on build `20261109-806`)
+start it on login, at the same moment as the kiosk. It turns monitor power saving back on after `kiosk-chromium.sh` has
+turned it off, so the screen goes dark after 15 minutes. The script hides it with the
+same kind of override (`~/.config/autostart/xfce4-power-manager.desktop`).
+
 ## Maintaining an already-provisioned board
 
 > [!WARNING]
@@ -608,6 +615,13 @@ and reinstall, or patch them in place:
 | URL lost after a power cut right after Save | `fsync` before the rename in `atomic_write` | `~/kiosk/server.py` (persistent; restart `kiosk-server`) |
 | Wi-Fi change lost after reboot | `sync` + rename when saving the profile, priority bump, skip empty files on restore | `/usr/local/sbin/kiosk-wifi-{connect,restore}.sh` (root disk — use the procedure above) |
 
+Boards set up before 2026-12-23 may also be missing this one. Restart the board after
+adding the file:
+
+| Problem | Fix | Where it lives |
+|---|---|---|
+| Screen turns off after 15 minutes | Create the file with two lines: `[Desktop Entry]` and `Hidden=true` | `~/.config/autostart/xfce4-power-manager.desktop` (persistent) |
+
 Take the current versions of these files from `provision-kiosk.sh`. After patching
 the Wi-Fi helpers, delete any 0-byte files in `~/kiosk/wifi-connections/` (as root)
 and redo the Wi-Fi change once so the chosen network gets its priority.
@@ -656,6 +670,7 @@ What the script installs on the board:
   unclutter.desktop
   ArduinoAppLab.desktop                       # Hidden=true (suppresses stock App Lab)
   light-locker.desktop                        # Hidden=true (suppresses stock screen locker)
+  xfce4-power-manager.desktop                 # Hidden=true (would turn the screen off after 15 min)
 /home/arduino/.config/xfce4/xfconf/xfce-perchannel-xml/
   xfce4-keyboard-shortcuts.xml                # Ctrl+Alt+S binding
 

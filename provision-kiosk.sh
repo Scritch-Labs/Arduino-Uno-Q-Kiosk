@@ -484,6 +484,14 @@ cat <<'LOCKEREOF' > /home/arduino/.config/autostart/light-locker.desktop
 Hidden=true
 LOCKEREOF
 
+echo "==> Disabling xfce4-power-manager autostart (it starts alongside the kiosk"
+echo "    and turns monitor power saving back on after kiosk-chromium.sh turns"
+echo "    it off, so the screen would go dark after 15 minutes)"
+cat <<'POWEREOF' > /home/arduino/.config/autostart/xfce4-power-manager.desktop
+[Desktop Entry]
+Hidden=true
+POWEREOF
+
 echo "==> Ctrl+Alt+S settings hotkey (written directly to xfconf's XML store,"
 echo "    so it applies on first XFCE login without needing a live session)"
 XFCONF_FILE=/home/arduino/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
