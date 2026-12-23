@@ -100,20 +100,37 @@ terminal, and it downloads itself from this repository — no SSH or file copyin
    bottom-left corner of App Lab. It opens a command prompt on the board itself
    (over USB, or over the network if App Lab connected that way, in which case it
    asks for the password from Step 1).
-2. **Paste this one line**, replacing the last part with the page the kiosk should
+2. **Update the board's system software.** The board needs internet access for this.
+   Paste this line, press Enter, and type the board's password from Step 1 when `sudo`
+   asks (nothing appears on screen while you type; that's normal):
+
+   ```bash
+   sudo apt-get update && sudo apt-get upgrade --with-new-pkgs -y && sudo reboot
+   ```
+
+   The board reboots when it's done, which closes the terminal. Wait for it to come
+   back, then open the terminal again. If the update stops with an error, the board
+   won't reboot; fix that before going on.
+
+   - **Do this before installing the kiosk, and don't skip the reboot.** The install
+     sets up power-cut protection for the kernel that's running at the time, so a new
+     kernel has to be running first. Updates made after the install are lost on reboot.
+   - This is quicker than App Lab's own board update, which also downloads Docker
+     images for Arduino apps. The kiosk doesn't use them.
+3. **Paste this one line**, replacing the last part with the page the kiosk should
    show, and press Enter. The URL must start with `http://` or `https://`, and keep
    the quotes around it.
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/Scritch-Labs/Arduino-Uno-Q-Kiosk/master/provision-kiosk.sh -o kiosk.sh && bash kiosk.sh "https://the-client-url-goes-here"
+   cd /home/arduino && curl -fsSL https://raw.githubusercontent.com/Scritch-Labs/Arduino-Uno-Q-Kiosk/master/provision-kiosk.sh -o kiosk.sh && bash kiosk.sh "https://the-client-url-goes-here"
    ```
 
    Don't know the final page yet? Use any working address (e.g. `https://example.com`)
    and change it later with **Ctrl+Alt+S**.
-3. **Enter the board's password when `sudo` asks.** Nothing appears on screen while you
+4. **Enter the board's password when `sudo` asks.** Nothing appears on screen while you
    type; that's normal. If it says `curl: command not found`, run
    `sudo apt-get install -y curl` first, then the line above again.
-4. **Wait for it to reboot.** It prints a series of `==>` steps (package installs take
+5. **Wait for it to reboot.** It prints a series of `==>` steps (package installs take
    the longest), then `Provisioning complete. Rebooting...`. The terminal disconnects
    at that point; the board restarts straight into the kiosk.
 
@@ -122,6 +139,27 @@ terminal, and it downloads itself from this repository — no SSH or file copyin
 > filesystem read-only. After that, changes to anything outside `/home/arduino` need
 > the procedure in [Maintaining an already-provisioned board](#maintaining-an-already-provisioned-board).
 > If you need to start over, reflash the board (Step 1) and run the script again.
+
+### If the download fails with `curl: (23)`
+
+`curl: (23) client returned ERROR on write` means curl reached GitHub but couldn't save
+the script on the board. Nothing has been installed at that point, so it's safe to try
+again.
+
+- **The usual cause is that the terminal is in a folder you can't write to.** This has
+  happened on a real board, and is common with `adb shell`. The command above starts with `cd /home/arduino` to avoid it, so make
+  sure you copied that part too.
+- **If it still fails,** run this:
+
+  ```bash
+  whoami; df -h / /home/arduino; ls -la /home/arduino/kiosk.sh
+  ```
+
+  - `whoami` should say `arduino`. If it says `root`, run `su - arduino` before
+    installing.
+  - If either disk is at 100%, free some space with `sudo apt-get clean`.
+  - If `kiosk.sh` exists and belongs to `root`, delete it with
+    `sudo rm /home/arduino/kiosk.sh`.
 
 ### Other ways to run it
 

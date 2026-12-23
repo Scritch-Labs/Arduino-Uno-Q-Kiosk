@@ -1,14 +1,16 @@
 #!/bin/bash
 # Uno Q kiosk provisioning script.
 #
-# Prerequisites (must be done once per board, manually, via Arduino App Lab):
+# Prerequisites (must be done once per board, manually; 1 and 2 via Arduino App Lab):
 #   1. Flash the board with the stock Arduino Linux image.
 #   2. Run through App Lab's first-boot wizard: join Wi-Fi, set a password.
+#   3. Update the system and reboot, so the install runs on the newest kernel:
+#        sudo apt-get update && sudo apt-get upgrade --with-new-pkgs -y && sudo reboot
 #
 # Usage (run ON the board itself, as the `arduino` user -- e.g. from App Lab's
 # built-in terminal, the >_ icon bottom-left; SSH or the board's own desktop
 # terminal work too):
-#   curl -fsSL https://raw.githubusercontent.com/Scritch-Labs/Arduino-Uno-Q-Kiosk/master/provision-kiosk.sh -o kiosk.sh
+#   cd /home/arduino && curl -fsSL https://raw.githubusercontent.com/Scritch-Labs/Arduino-Uno-Q-Kiosk/master/provision-kiosk.sh -o kiosk.sh
 #   bash kiosk.sh "https://example.com/your-dashboard"
 #
 # The script ends by rebooting the board. Everything (kiosk display,
