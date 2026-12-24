@@ -106,14 +106,20 @@ remembers this itself, and App Lab also reopens the last board you used.
   arduino-app-cli system set-name GOLFCOURSEMONITOR2
   passwd
   sudo nmcli device wifi connect "Your Wi-Fi" --ask
+  arduino-app-cli system network-mode enable
   ```
 
   `passwd` asks for the current password first, which is `arduino` if it was never
   changed. `--ask` makes `nmcli` prompt for the Wi-Fi password.
 
+  The last command turns on SSH, which the wizard normally does when you set the
+  password. It asks for the board's password. The kiosk works without SSH, but you
+  can't check or fix the board remotely if it's off.
+
 > [!IMPORTANT]
-> Set the name and password **before** installing the kiosk. Afterwards the system is
-> read-only, so a new name or password set in the terminal is lost at the next restart.
+> Set the name and password and turn on SSH **before** installing the kiosk. Afterwards
+> the system is read-only, so any of these changed in the terminal are lost at the next
+> restart.
 > Wi-Fi and the URL can still be changed at any time with **Ctrl+Alt+S**.
 
 ## Step 2: Run the provisioning script
@@ -194,7 +200,9 @@ again.
 The same one-line command works from any shell on the board:
 
 - **Over SSH**, from your own computer: `ssh arduino@<board-ip-or-hostname>`, then
-  paste the command. App Lab turns SSH on during the first-boot wizard.
+  paste the command. App Lab turns SSH on during the first-boot wizard. If the
+  connection is refused, SSH is off: see
+  [If the setup wizard doesn't appear](#if-the-setup-wizard-doesnt-appear).
 - **On the board's own desktop**, with a monitor, keyboard and mouse on the hub: open
   the Applications menu → **System** → **Terminal Emulator** and paste the command.
   Handy if no computer is to hand.
