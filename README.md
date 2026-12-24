@@ -599,6 +599,12 @@ same kind of override (`~/.config/autostart/xfce4-power-manager.desktop`).
 Changes under `/home/arduino` (e.g. editing `~/kiosk/server.py`) persist normally.
 Restart the service afterwards with `sudo systemctl restart kiosk-server`.
 
+**To get a terminal without a computer,** connect a monitor and keyboard and press
+**Ctrl+Alt+F2** (some keyboards also need **Fn**). Log in as `arduino` with the board's
+password. When you're done, type `exit`, then press **Ctrl+Alt+F7** to go back to the
+kiosk, which keeps running in the meantime. Always type `exit` first: otherwise anyone at
+the keyboard has an open terminal.
+
 To make a **permanent** change anywhere else, write to the real root partition
 directly:
 
@@ -623,6 +629,15 @@ sudo umount -l /media/root-ro/dev /media/root-ro/proc /media/root-ro/sys \
 # Always finish with:
 sudo mount -o remount,ro /media/root-ro
 sudo reboot   # then re-check the change actually survived
+```
+
+**Turning on SSH after the install:** `arduino-app-cli system network-mode enable` works
+straight away but is lost at the next restart. To keep it on, run this as well:
+
+```bash
+sudo mount -o remount,rw /media/root-ro
+sudo systemctl --root=/media/root-ro enable ssh.service avahi-daemon.service
+sudo mount -o remount,ro /media/root-ro
 ```
 
 **Always reboot and check the file again.** The live view can show your change even
