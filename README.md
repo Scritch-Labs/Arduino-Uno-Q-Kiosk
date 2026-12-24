@@ -220,6 +220,7 @@ reboot:
 - [ ] The screen is still on after 20 minutes without touching anything.
 - [ ] The mouse cursor disappears after about a second of not moving.
 - [ ] **Ctrl+Alt+S** opens the settings screen.
+- [ ] Pulling the power while the settings screen is open brings the kiosk back on the page.
 - [ ] Changing the URL and clicking **Save & Return to Site** shows the new page.
 - [ ] **Change Wi-Fi Network** lists nearby networks, and **Back to Settings** returns.
 - [ ] After pulling the power and plugging it back in, the kiosk comes back on the
@@ -386,6 +387,8 @@ Before each launch it deletes Chromium's profile lock (`~/.config/chromium/Singl
 A power cut leaves that lock behind, and if it names a different hostname Chromium
 stops on a "profile appears to be in use by another Chromium process on another
 computer" dialog that would otherwise freeze the kiosk.
+At login it also switches back to the site, so a power cut while the settings screen is
+open doesn't leave the kiosk stuck there.
 Before launching, it also turns off screen blanking and DPMS, so the monitor never goes
 to sleep. Nothing else should turn them back on: XFCE's power manager and the stock
 screen locker are both disabled (see below), and systemd is left at its default of
@@ -651,11 +654,12 @@ and reinstall, or patch them in place:
 | URL lost after a power cut right after Save | `fsync` before the rename in `atomic_write` | `~/kiosk/server.py` (persistent; restart `kiosk-server`) |
 | Wi-Fi change lost after reboot | `sync` + rename when saving the profile, priority bump, skip empty files on restore | `/usr/local/sbin/kiosk-wifi-{connect,restore}.sh` (root disk — use the procedure above) |
 
-Boards set up before 2026-12-23 may also be missing this one. Restart the board after
-adding the file:
+Boards set up before 2026-12-24 may also be missing these. Restart the board after
+making the change:
 
 | Problem | Fix | Where it lives |
 |---|---|---|
+| Board restarts to the settings screen if power was cut while it was open | Add `echo site > "$MODE"` on its own line just above `while true; do` | `~/kiosk/kiosk-chromium.sh` (persistent) |
 | Screen turns off after 15 minutes | Create the file with two lines: `[Desktop Entry]` and `Hidden=true` | `~/.config/autostart/xfce4-power-manager.desktop` (persistent) |
 
 Take the current versions of these files from `provision-kiosk.sh`. After patching

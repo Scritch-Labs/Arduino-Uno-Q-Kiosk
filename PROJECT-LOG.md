@@ -231,6 +231,9 @@ actual reason for choosing this board originally.
 - `xfce4-power-manager` hidden (2026-12-23). Stock image build `20261109-806` includes it, and it turned
   DPMS back on at login (screen off after 15 minutes). Found on `GOLFCOURSEMONITOR3`;
   after the fix and a restart, `xset q` reports DPMS disabled.
+- Kiosk always starts on the site (2026-12-24). `mode` persists on `/home`, so a board
+  restarted with the settings screen open came back to settings. Found on
+  `GOLFCOURSEMONITOR6`. `kiosk-chromium.sh` now resets `mode` once per login.
 
 Public on GitHub: <https://github.com/Scritch-Labs/Arduino-Uno-Q-Kiosk> (branch `master`).
 The install-without-SSH one-liner in the README downloads the script straight from

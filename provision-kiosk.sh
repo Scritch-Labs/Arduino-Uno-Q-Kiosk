@@ -414,6 +414,12 @@ get_target() {
   fi
 }
 
+# Always start on the site. "mode" is on the persistent partition, so if power is
+# cut while the settings screen is open, the board would otherwise come back to
+# settings and stay there until someone clicked Save. This runs once per login,
+# not on every relaunch, so Ctrl+Alt+S still works.
+echo site > "$MODE"
+
 while true; do
   target=$(get_target)
   # Clear Chromium's profile lock before every launch. A hard power cut leaves
